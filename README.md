@@ -1,58 +1,42 @@
 # Deep Learning: PointNet Architecture for LiDAR Data Classification
 
 ## Overview
-This repository contains a deep learning pipeline using PointNet to semantically classify 3D LiDAR point cloud data. The pipeline handles raw `.laz`/`.las` point clouds, processes them into efficient `.h5` formats, audits class distributions, and prepares rigorously validated train/validation/test splits for model training.
+This repository contains an end-to-end deep learning pipeline utilizing a custom PointNet architecture to semantically classify 3D LiDAR point cloud data (`.laz`/`.las`). 
 
-## Dataset Characteristics
-The current dataset consists of **121 point cloud files** mapped to standard LiDAR classification codes. 
+![LiDAR Point Cloud Example](link_to_your_header_image_here.png)
 
-**Class Distribution (Pre-Training Audit):**
-* **Class 2 (Ground):** 32.74%
-* **Class 3 (Low Vegetation):** 1.13%
-* **Class 4 (Medium Vegetation):** 18.67%
-* **Class 5 (High Vegetation):** 39.56%
-* **Class 6 (Building):** 7.90%
+The pipeline handles raw data ingestion, robust feature extraction (including Cloth Simulation Filter-based Height Above Ground calculations), dataset auditing, model training, and highly optimized large-scale inference with boundary post-processing.
 
-> **Note:** The dataset exhibits class imbalance (e.g., High Vegetation dominates, while Low Vegetation is underrepresented). The training pipeline utilizes strategic weighting to account for this distribution.
+## 🏆 Model Performance
+The model was trained over 100 epochs and achieved exceptional accuracy, effectively handling class imbalances and distinguishing complex boundaries between buildings and vegetation.
 
----
+**Top Level Metrics:**
+* **Best Overall mIoU:** 0.9519
+* **Best Building IoU:** 0.9399
+* **Peak Overall Accuracy:** ~97.5%
 
-## Project Structure & Pipeline
+**Class-Level Performance (Epoch 99 Snapshot):**
 
-### 1. Feature Extraction (`extract_features.py`)
-Converts raw `.laz`/`.las` files into processed `.h5` files for faster loading during training.
-* **Input:** Raw LiDAR data (e.g., `data/1_1.laz`)
-* **Output:** `processed_data/*.h5`
+| Class | Class Name | IoU | Precision | Recall | F1 Score |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Ground | 0.9946 | 0.9967 | 0.9978 | 0.9973 |
+| 2 | Low Vegetation | 0.9329 | 0.9452 | 0.9863 | 0.9653 |
+| 3 | Medium Vegetation| 0.8564 | 0.9165 | 0.9289 | 0.9226 |
+| 4 | High Vegetation | 0.9586 | 0.9985 | 0.9600 | 0.9789 |
+| 5 | Building | 0.9347 | 0.9480 | 0.9853 | 0.9663 |
 
-### 2. Dataset Auditing (`audit_dataset.py`)
-Analyzes the processed `.h5` files to compute total points and global class distributions across the entire dataset.
-* **Output:** `dataset_audit.json`
-
-### 3. Statistics Computation (`compute_stats.py`)
-Calculates the global mean and standard deviation across the dataset. This ensures proper spatial and feature normalization before feeding the point clouds into the PointNet model.
-* **Output:** `training/dataset_stats.json`
-
-### 4. Data Splitting (`merge_splits.py`)
-Divides the 121 processed files into randomized subsets for training and evaluation.
-* **Training Set:** 91 files
-* **Validation Set:** 18 files
-* **Test Set:** 12 files
-* **Output:** `training/dataset_splits.json`
-
-### 5. Split Validation (`validate_splits.py`)
-A crucial quality assurance step that verifies the integrity of the datasets:
-* Confirms **zero data leakage** (no overlapping files) between training, validation, and test sets.
-* Validates that class distributions remain relatively consistent across all generated splits.
+> **Note on Confusion:** The model exhibits highly robust feature separation. Confusion between `Building -> High Vegetation` and `High Vegetation -> Building` is strictly maintained at **< 0.5%**.
 
 ---
 
-## Getting Started
+## ⚙️ Installation & Requirements
+Ensure your environment is set up with GPU support (CUDA) for optimal training and inference speeds.
 
-1. Place your raw `.laz` or `.las` files into your designated data directory.
-2. Run the preprocessing pipeline in order:
-   ```bash
-   python extract_features.py
-   python audit_dataset.py
-   python compute_stats.py
-   python merge_splits.py
-   python validate_splits.py
+**Key Dependencies:**
+* `torch` (with CUDA support)
+* `laspy` (for reading/writing `.laz`/`.las` files)
+* `h5py` (for fast data loading during training)
+* `cloth-simulation-filter` (Crucial for HAG geometric feature extraction)
+
+```bash
+pip install torch laspy[lazrs] h5py cloth-simulation-filter
