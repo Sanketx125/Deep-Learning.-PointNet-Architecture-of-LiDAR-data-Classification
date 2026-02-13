@@ -29,6 +29,17 @@ The model was trained over 100 epochs and achieved exceptional accuracy, effecti
 
 ---
 
+## Result:
+# image 1:
+<img width="1737" height="907" alt="image" src="https://github.com/user-attachments/assets/44e5b4c0-7236-47e1-a627-16abf7d85cbe" />
+
+# image 2:
+<img width="2808" height="1058" alt="image" src="https://github.com/user-attachments/assets/a77a80ba-6e20-46a8-9fcc-dd211ef7415a" />
+
+# image 3:
+<img width="2820" height="903" alt="image" src="https://github.com/user-attachments/assets/adf6d1bb-d3e9-411a-86e3-b1e2f6618881" />
+
+
 ## ⚙️ Installation & Requirements
 Ensure your environment is set up with GPU support (CUDA) for optimal training and inference speeds.
 
@@ -40,3 +51,4 @@ Ensure your environment is set up with GPU support (CUDA) for optimal training a
 
 ```bash
 pip install torch laspy[lazrs] h5py cloth-simulation-filter
+
