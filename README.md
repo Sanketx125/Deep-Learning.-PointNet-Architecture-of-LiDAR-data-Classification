@@ -1,4 +1,4 @@
-# Deep Learning: PointNet Architecture for LiDAR Data Classification
+# Deep Learning: Avd. PointNet++ Architecture for LiDAR Data Classification
 
 ## Overview
 This repository contains an end-to-end deep learning pipeline utilizing a custom PointNet architecture to semantically classify 3D LiDAR point cloud data (`.laz`/`.las`). 
@@ -51,4 +51,5 @@ Ensure your environment is set up with GPU support (CUDA) for optimal training a
 
 ```bash
 pip install torch laspy[lazrs] h5py cloth-simulation-filter
+
 
